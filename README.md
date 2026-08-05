@@ -1,23 +1,23 @@
 # Projet MNIST CNN
 
-Projet PyTorch pour la reconnaissance des chiffres manuscrits MNIST avec un reseau de neurones convolutionnel simple.
+Projet PyTorch pour la reconnaissance des chiffres manuscrits MNIST avec un réseau de neurones convolutionnel simple.
 
-Le depot a ete organise pour etre:
+Le dépôt a été organisé pour être :
 
-- facile a lire
-- facile a relancer
-- facile a presenter en evaluation
-- decoupe en plusieurs modules plutot qu'en un seul gros fichier
+- facile à lire
+- facile à relancer
+- facile à présenter en évaluation
+- découpé en plusieurs modules plutôt qu’en un seul gros fichier
 
 ## Objectif
 
-L'objectif est de:
+L’objectif est de :
 
 1. charger le dataset MNIST
-2. entrainer un CNN
-3. tester le modele sur les donnees de test
-4. sauvegarder les resultats
-5. faire une prediction sur une image externe
+2. entraîner un CNN
+3. tester le modèle sur les données de test
+4. sauvegarder les résultats
+5. faire une prédiction sur une image externe
 
 ## Arborescence
 
@@ -40,75 +40,75 @@ reports/
   .gitkeep
 ```
 
-## Role de chaque fichier
+## Rôle de chaque fichier
 
 ### `src/config.py`
-Contient les constantes globales:
+Contient les constantes globales :
 
 - racine du projet
-- dossier des donnees
+- dossier des données
 - dossier des artefacts
 - chemins de sortie
-- graine aleatoire
+- graine aléatoire
 - taille des lots
-- nombre d'epochs
-- taux d'apprentissage
+- nombre d’epochs
+- taux d’apprentissage
 
 ### `src/data.py`
-Prepare le dataset MNIST:
+Prépare le dataset MNIST :
 
-- telecharge MNIST avec `torchvision`
+- télécharge MNIST avec `torchvision`
 - applique `ToTensor()`
-- retourne les `DataLoader` d entrainement et de test
+- retourne les `DataLoader` d’entraînement et de test
 
 ### `src/model.py`
-Definit le reseau convolutionnel `ReseauCNN`.
+Définit le réseau convolutionnel `ReseauCNN`.
 
-Le modele contient:
+Le modèle contient :
 
 - 2 couches convolutionnelles
 - 1 dropout
 - 2 couches fully connected
 
 ### `src/train.py`
-Lance l entrainement du modele.
+Lance l’entraînement du modèle.
 
-Il:
+Il :
 
 - fixe la graine
-- charge les donnees
-- cree le modele
+- charge les données
+- crée le modèle
 - choisit `Adam`
 - choisit `CrossEntropyLoss`
-- fait la boucle d entrainement
-- evalue le modele a chaque epoch
-- sauvegarde le modele dans `artifacts/model.pt`
+- fait la boucle d’entraînement
+- évalue le modèle à chaque epoch
+- sauvegarde le modèle dans `artifacts/model.pt`
 - sauvegarde les courbes `loss.png` et `accuracy.png`
 
 ### `src/evaluate.py`
-Charge le modele sauvegarde et calcule:
+Charge le modèle sauvegardé et calcule :
 
-- l accuracy globale
+- l’accuracy globale
 - la matrice de confusion
 
-La matrice est ensuite sauvegardee dans `artifacts/confusion_matrix.png`.
+La matrice est ensuite sauvegardée dans `artifacts/confusion_matrix.png`.
 
 ### `src/predict.py`
-Charge le modele et fait une prediction sur une image externe.
+Charge le modèle et fait une prédiction sur une image externe.
 
-L image est:
+L’image est :
 
 - lue en niveaux de gris
-- redimensionnee en `28 x 28`
-- normalisee
-- passee au reseau
+- redimensionnée en `28 x 28`
+- normalisée
+- passée au réseau
 
 ### `src/__init__.py`
-Peut rester vide. Il sert juste a faire de `src` un package Python.
+Peut rester vide. Il sert juste à faire de `src` un package Python.
 
-## Fichiers generes
+## Fichiers générés
 
-Le dossier `artifacts/` contient les resultats produits par le code:
+Le dossier `artifacts/` contient les résultats produits par le code :
 
 - `model.pt`
 - `loss.png`
@@ -117,19 +117,19 @@ Le dossier `artifacts/` contient les resultats produits par le code:
 
 Le dossier `reports/` contient le rapport final en PDF.
 
-## Commandes a lancer
+## Commandes à lancer
 
-### Entrainement
+### Entraînement
 ```bash
 python -m src.train
 ```
 
-### Evaluation
+### Évaluation
 ```bash
 python -m src.evaluate
 ```
 
-### Prediction sur une image
+### Prédiction sur une image
 ```bash
 python -m src.predict --image chemin/vers/image.png
 ```
@@ -140,9 +140,9 @@ python -m src.predict --image chemin/vers/image.png
 pip install -r requirements.txt
 ```
 
-## Dependances
+## Dépendances
 
-Le projet utilise principalement:
+Le projet utilise principalement :
 
 - torch
 - torchvision
@@ -155,27 +155,28 @@ Le projet utilise principalement:
 
 ## Logique du projet
 
-Le flux est le suivant:
+Le flux est le suivant :
 
-1. `src/data.py` prepare MNIST
-2. `src/model.py` definit le CNN
-3. `src/train.py` entraine le modele
-4. `src/evaluate.py` teste le modele
-5. `src/predict.py` fait une prediction manuelle
+1. `src/data.py` prépare MNIST
+2. `src/model.py` définit le CNN
+3. `src/train.py` entraîne le modèle
+4. `src/evaluate.py` teste le modèle
+5. `src/predict.py` fait une prédiction manuelle
 
 ## Notes
 
-- les dossiers `artifacts/` et `reports/` sont gardes avec des fichiers `.gitkeep`
-- `src/__pycache__/` ne doit pas etre versionne
+- les dossiers `artifacts/` et `reports/` sont gardés avec des fichiers `.gitkeep`
+- `src/__pycache__/` ne doit pas être versionné
 - `.vscode/` reste local et ne doit pas partir sur GitHub
-- le projet a ete pense pour avoir plusieurs commits propres et lisibles
+- le projet a été pensé pour avoir plusieurs commits propres et lisibles
 
 ## Rapport final
 
-Le rapport attendu est court, sur une page maximum, et doit presenter:
+Le rapport attendu est court, sur une page maximum, et doit présenter :
 
-- le probleme traite
-- la methode utilisee
-- l architecture du modele
-- les resultats
+- le problème traité
+- la méthode utilisée
+- l’architecture du modèle
+- les résultats
 - une courte conclusion
+
