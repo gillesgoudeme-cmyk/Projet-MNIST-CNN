@@ -1,5 +1,5 @@
-import torch
 import matplotlib.pyplot as plt
+import torch
 from sklearn.metrics import confusion_matrix
 
 from .config import CHEMIN_MATRICE_CONFUSION, CHEMIN_MODELE
@@ -27,7 +27,12 @@ def evaluer():
             toutes_cibles.extend(cibles.tolist())
 
     matrice_confusion = confusion_matrix(toutes_cibles, toutes_predictions)
-    accuracy = (torch.tensor(toutes_predictions) == torch.tensor(toutes_cibles)).float().mean().item()
+    accuracy = (
+        (torch.tensor(toutes_predictions) == torch.tensor(toutes_cibles))
+        .float()
+        .mean()
+        .item()
+    )
     print(f"Accuracy: {accuracy:.4f}")
     print(matrice_confusion)
 
@@ -35,7 +40,7 @@ def evaluer():
     plt.imshow(matrice_confusion, cmap="Blues")
     plt.colorbar()
     plt.title("Matrice de confusion")
-    plt.xlabel("Prévu")
+    plt.xlabel("Prevu")
     plt.ylabel("Vrai")
     plt.savefig(CHEMIN_MATRICE_CONFUSION, bbox_inches="tight")
     plt.close()

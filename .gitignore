@@ -1,4 +1,5 @@
 __pycache__/
+.vscode/
 .venv/
 venv/
 env/
@@ -13,4 +14,3 @@ artifacts/*.pth
 artifacts/*.png
 artifacts/*.jpg
 artifacts/*.jpeg
-
