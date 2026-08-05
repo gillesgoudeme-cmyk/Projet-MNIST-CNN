@@ -36,8 +36,6 @@ src/
   predict.py
 artifacts/
   .gitkeep
-reports/
-  .gitkeep
 ```
 
 ## Rôle de chaque fichier
@@ -163,20 +161,7 @@ Le flux est le suivant :
 4. `src/evaluate.py` teste le modèle
 5. `src/predict.py` fait une prédiction manuelle
 
-## Notes
 
-- les dossiers `artifacts/` et `reports/` sont gardés avec des fichiers `.gitkeep`
-- `src/__pycache__/` ne doit pas être versionné
-- `.vscode/` reste local et ne doit pas partir sur GitHub
-- le projet a été pensé pour avoir plusieurs commits propres et lisibles
 
-## Rapport final
 
-Le rapport attendu est court, sur une page maximum, et doit présenter :
-
-- le problème traité
-- la méthode utilisée
-- l’architecture du modèle
-- les résultats
-- une courte conclusion
 
