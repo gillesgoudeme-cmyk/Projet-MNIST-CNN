@@ -1,0 +1,9 @@
+numpy
+requests
+torch
+torchvision
+tqdm
+opencv-python
+torchsummary
+matplotlib
+scikit-learn
