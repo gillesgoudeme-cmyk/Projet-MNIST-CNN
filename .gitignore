@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+
+Datasets/
+Models/
+artifacts/*.pt
+artifacts/*.pth
+artifacts/*.png
+artifacts/*.jpg
+artifacts/*.jpeg
+
