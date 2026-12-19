@@ -1,9 +1,36 @@
 
---extra-index-url https://download.pytorch.org/whl/cpu
-streamlit==1.39.0
-torch==2.5.1+cpu
-numpy==1.26.4
-pandas==2.2.3
-altair==5.5.0
-typing-extensions>=4.15.0
-Pillow==10.4.0
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Configuration locale
+.vscode/
+.idea/
+.agents/
+.DS_Store
+Thumbs.db
+
+# Donnees d'entrainement
+Datasets/
+Models/
+
+# Informations confidentielles
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Fichiers temporaires
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+.ipynb_checkpoints/
