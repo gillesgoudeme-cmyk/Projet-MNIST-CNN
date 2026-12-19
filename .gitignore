@@ -1,16 +1,9 @@
-__pycache__/
-.vscode/
-.venv/
-venv/
-env/
-.pytest_cache/
-.mypy_cache/
-.DS_Store
 
-Datasets/
-Models/
-artifacts/*.pt
-artifacts/*.pth
-artifacts/*.png
-artifacts/*.jpg
-artifacts/*.jpeg
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit==1.39.0
+torch==2.5.1+cpu
+numpy==1.26.4
+pandas==2.2.3
+altair==5.5.0
+typing-extensions>=4.15.0
+Pillow==10.4.0
