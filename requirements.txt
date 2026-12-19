@@ -1,15 +1,18 @@
 
 --extra-index-url https://download.pytorch.org/whl/cpu
+
+streamlit==1.40.2
+streamlit-drawable-canvas==0.9.3
+altair==5.5.0
+typing-extensions>=4.15.0
 torch
 torchvision
 numpy
-requests
-tqdm
-opencv-python-headless
-torchsummary
-matplotlib
-scikit-learn
 pandas
 Pillow
-streamlit==1.40.2
-streamlit-drawable-canvas==0.9.3
+matplotlib
+opencv-python-headless
+scikit-learn
+torchsummary
+tqdm
+requests
