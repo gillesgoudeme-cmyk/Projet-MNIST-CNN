@@ -7,3 +7,4 @@ pandas==2.2.3
 altair==5.5.0
 typing-extensions>=4.15.0
 Pillow==10.4.0
+pyarrow==17.0.0
