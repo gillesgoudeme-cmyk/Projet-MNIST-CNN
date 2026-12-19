@@ -2,14 +2,12 @@
 import streamlit as st
 import torch
 import numpy as np
-import matplotlib.pyplot as plt
 import hashlib
 
 from PIL import Image, ImageOps
 from pathlib import Path
 from streamlit_drawable_canvas import st_canvas
 from src.model import ReseauCNN
-
 
 # =====================================================
 # CONFIGURATION
