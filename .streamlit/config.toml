@@ -1,3 +1,4 @@
+
 [theme]
 base = "dark"
 primaryColor = "#4DE0CA"
@@ -7,7 +8,7 @@ textColor = "#E2E8F0"
 font = "sans serif"
 
 [server]
-fileWatcherType = "poll"
+fileWatcherType = "none"
 
 [client]
 toolbarMode = "minimal"
