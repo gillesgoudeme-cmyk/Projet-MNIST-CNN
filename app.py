@@ -3,10 +3,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 import torch
 import numpy as np
-import base64
 import hashlib
 
-from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageOps
 from src.model import ReseauCNN
@@ -42,9 +40,8 @@ GITHUB = (
 st.html("""
 <style>
 
-html, body, .stApp,
-h1, h2, h3, h4, p, label,
-button, input, textarea,
+html, body, .stApp, h1, h2, h3, h4,
+p, label, button, input, textarea,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMetricLabel"],
 [data-testid="stMetricValue"] {
@@ -332,24 +329,6 @@ a {
 
 
 # ==================================================
-# COMPOSANT DE DESSIN PERSONNALISE
-# ==================================================
-
-CANVAS_PATH = ROOT / "canvas"
-
-if (CANVAS_PATH / "index.html").exists():
-
-    dessin_interactif = components.declare_component(
-        "digitvision_canvas",
-        path=str(CANVAS_PATH)
-    )
-
-else:
-
-    dessin_interactif = None
-
-
-# ==================================================
 # CHARGEMENT DU MODELE
 # ==================================================
 
@@ -371,16 +350,13 @@ def charger_modele():
 
 
 if not MODEL_PATH.exists():
-
     st.error("Le fichier artifacts/model.pt est introuvable.")
     st.stop()
 
 try:
-
     modele = charger_modele()
 
 except Exception:
-
     st.error("Impossible de charger le modèle CNN.")
     st.stop()
 
@@ -390,9 +366,7 @@ except Exception:
 # ==================================================
 
 for cle, valeur in {
-    "resultat_dessin": None,
-    "resultat_import": None,
-    "dernier_evenement": None,
+    "resultat": None,
     "empreinte_image": None
 }.items():
 
@@ -414,17 +388,24 @@ def pretraiter(image):
     ):
 
         image = image.convert("RGBA")
-        fond = Image.new("RGBA", image.size, "white")
+
+        fond = Image.new(
+            "RGBA", image.size, "white"
+        )
+
         fond.alpha_composite(image)
+
         image = fond.convert("RGB")
 
     image = image.convert("L")
+
     pixels = np.asarray(image)
 
     if int(pixels.max()) - int(pixels.min()) < 10:
         return None, None
 
     image = ImageOps.autocontrast(image)
+
     pixels = np.asarray(image)
 
     bordures = np.concatenate([
@@ -470,6 +451,7 @@ def pretraiter(image):
     ) / 255.0
 
     tenseur = torch.from_numpy(tableau)
+
     tenseur = tenseur.unsqueeze(0).unsqueeze(0)
 
     return tenseur, fond
@@ -521,7 +503,7 @@ def afficher_resultat(resultat):
             </div>
             <div class="prediction-digit">?</div>
             <div style="color:#94a3b8">
-                Le résultat apparaîtra ici.
+                Importez un chiffre pour commencer.
             </div>
         </div>
         """)
@@ -554,7 +536,9 @@ def afficher_resultat(resultat):
 
     contenu = ""
 
-    for i, p in enumerate(resultat["probabilites"]):
+    for i, p in enumerate(
+        resultat["probabilites"]
+    ):
 
         valeur = float(p * 100)
 
@@ -601,42 +585,270 @@ def afficher_resultat(resultat):
 
 
 # ==================================================
-# GRAPHIQUES SCIENTIFIQUES
+# ZONE DE DESSIN HTML / JAVASCRIPT
 # ==================================================
 
-@st.cache_data
-def charger_graphique(nom):
+def zone_dessin():
 
-    for extension in ["png", "webp", "jpg", "jpeg"]:
+    components.html(
+        """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <style>
 
-        chemin = ARTIFACTS / f"{nom}.{extension}"
+        body {
+            margin: 0;
+            background: transparent;
+            color: #e2e8f0;
+            font-family: "Maiandra GD",
+                         "Trebuchet MS", sans-serif;
+        }
 
-        if chemin.exists():
-            return chemin.read_bytes()
+        .wrapper {
+            text-align: center;
+        }
 
-    return None
+        canvas {
+            background: #000;
+            border: 2px solid #34506a;
+            border-radius: 14px;
+            max-width: 95%;
+            height: auto;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            background: #0f766e;
+            border: 1px solid #14b8a6;
+            color: white;
+            border-radius: 9px;
+            padding: 12px 15px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d9488;
+        }
+
+        p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        </style>
+        </head>
+
+        <body>
+
+        <div class="wrapper">
+
+            <canvas
+                id="canvas"
+                width="280"
+                height="280">
+            </canvas>
+
+            <div class="buttons">
+                <button id="clear">
+                    Effacer
+                </button>
+
+                <button id="download">
+                    Télécharger le dessin
+                </button>
+            </div>
+
+            <p>
+                Dessinez un chiffre, puis téléchargez-le
+                pour lancer son analyse.
+            </p>
+
+        </div>
+
+        <script>
+
+        const canvas =
+            document.getElementById("canvas");
+
+        const ctx = canvas.getContext("2d");
+
+        let drawing = false;
+        let hasInk = false;
+
+        function reset() {
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(
+                0, 0, canvas.width, canvas.height
+            );
+            hasInk = false;
+        }
+
+        reset();
+
+        function position(e) {
+
+            const rect =
+                canvas.getBoundingClientRect();
+
+            return {
+                x: (e.clientX - rect.left)
+                   * canvas.width / rect.width,
+
+                y: (e.clientY - rect.top)
+                   * canvas.height / rect.height
+            };
+        }
+
+        canvas.addEventListener(
+            "pointerdown",
+            function(e) {
+
+                drawing = true;
+                hasInk = true;
+
+                canvas.setPointerCapture(
+                    e.pointerId
+                );
+
+                const p = position(e);
+
+                ctx.strokeStyle = "#ffffff";
+                ctx.fillStyle = "#ffffff";
+                ctx.lineWidth = 20;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 10, 0, Math.PI*2);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            }
+        );
+
+        canvas.addEventListener(
+            "pointermove",
+            function(e) {
+
+                if (!drawing) return;
+
+                const p = position(e);
+
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+            }
+        );
+
+        function stop() {
+            drawing = false;
+            ctx.beginPath();
+        }
+
+        canvas.addEventListener(
+            "pointerup", stop
+        );
+
+        canvas.addEventListener(
+            "pointercancel", stop
+        );
+
+        document.getElementById("clear")
+            .addEventListener("click", reset);
+
+        document.getElementById("download")
+            .addEventListener("click", function() {
+
+                if (!hasInk) {
+                    alert("Dessinez d'abord un chiffre.");
+                    return;
+                }
+
+                const link =
+                    document.createElement("a");
+
+                link.download = "chiffre.png";
+
+                link.href =
+                    canvas.toDataURL("image/png");
+
+                link.click();
+            });
+
+        </script>
+
+        </body>
+        </html>
+        """,
+        height=390,
+        scrolling=False
+    )
 
 
-def afficher_graphique(nom, titre, commentaire):
+# ==================================================
+# IMPORTATION ET ANALYSE
+# ==================================================
 
-    with st.container(border=True):
+def importer_image(cle):
 
-        st.subheader(titre)
+    fichier = st.file_uploader(
+        "Importer un chiffre manuscrit",
+        type=["png", "jpg", "jpeg", "bmp", "webp"],
+        key=cle
+    )
 
-        graphique = charger_graphique(nom)
+    if fichier is None:
+        st.session_state.resultat = None
+        st.session_state.empreinte_image = None
+        return
 
-        if graphique is not None:
+    empreinte = hashlib.sha256(
+        fichier.getvalue()
+    ).hexdigest()
 
-            st.image(
-                graphique,
-                use_container_width=True
-            )
+    if empreinte != st.session_state.empreinte_image:
 
-            st.caption(commentaire)
+        st.session_state.resultat = None
+        st.session_state.empreinte_image = empreinte
 
-        else:
+    try:
 
-            st.info("Graphique non disponible.")
+        image = Image.open(fichier)
+
+        if image.width * image.height > 20000000:
+            st.error("Image trop volumineuse.")
+            return
+
+        st.image(
+            image,
+            width=180,
+            caption="Image originale"
+        )
+
+        if st.button(
+            "Analyser le chiffre",
+            type="primary",
+            key=f"analyse_{cle}"
+        ):
+
+            st.session_state.resultat = predire(image)
+
+    except Exception:
+        st.session_state.resultat = None
+        st.error("Impossible d'analyser cette image.")
 
 
 # ==================================================
@@ -758,25 +970,19 @@ page = st.radio(
         "👤 À propos"
     ],
     horizontal=True,
-    label_visibility="collapsed",
-    key="navigation"
+    label_visibility="collapsed"
 )
 
 st.divider()
 
 
 # ==================================================
-# PAGE 1 : RECONNAISSANCE DIRECTE
+# RECONNAISSANCE
 # ==================================================
 
 if page == "✍️ Reconnaissance":
 
-    st.subheader("Reconnaissance interactive")
-
-    st.caption(
-        "Dessinez un chiffre et obtenez directement "
-        "la prédiction du réseau neuronal."
-    )
+    st.subheader("Reconnaissance de chiffres manuscrits")
 
     gauche, droite = st.columns(
         [1, 1.2],
@@ -789,97 +995,14 @@ if page == "✍️ Reconnaissance":
 
             st.subheader("Zone de dessin")
 
-            if dessin_interactif is None:
+            zone_dessin()
 
-                st.error(
-                    "Le fichier canvas/index.html "
-                    "est introuvable."
-                )
+            st.caption(
+                "Téléchargez votre dessin, puis "
+                "importez-le ci-dessous."
+            )
 
-            else:
-
-                evenement = dessin_interactif(
-                    processed_id=st.session_state.dernier_evenement,
-                    key="digitvision_drawing",
-                    default=None
-                )
-
-                if isinstance(evenement, dict):
-
-                    identifiant = evenement.get("id")
-
-                    if (
-                        identifiant is not None
-                        and identifiant !=
-                        st.session_state.dernier_evenement
-                    ):
-
-                        st.session_state.dernier_evenement = (
-                            identifiant
-                        )
-
-                        action = evenement.get("action")
-
-                        if action == "clear":
-
-                            st.session_state.resultat_dessin = None
-                            st.rerun()
-
-                        elif action == "predict":
-
-                            try:
-
-                                donnees = evenement.get("image", "")
-
-                                prefixe = "data:image/png;base64,"
-
-                                if not donnees.startswith(prefixe):
-                                    raise ValueError("Format invalide")
-
-                                if len(donnees) > 2000000:
-                                    raise ValueError("Image trop grande")
-
-                                contenu = base64.b64decode(
-                                    donnees[len(prefixe):],
-                                    validate=True
-                                )
-
-                                image = Image.open(
-                                    BytesIO(contenu)
-                                )
-
-                                if image.size != (280, 280):
-                                    raise ValueError("Dimensions invalides")
-
-                                image = image.convert("RGB")
-
-                                st.session_state.resultat_dessin = (
-                                    predire(image)
-                                )
-
-                            except Exception:
-
-                                st.session_state.resultat_dessin = None
-
-                                st.error(
-                                    "Impossible d'analyser le dessin."
-                                )
-
-                            else:
-
-                                st.rerun()
-
-        st.html("""
-        <div class="info-card">
-            <div class="info-title">
-                Conseils d'utilisation
-            </div>
-            • Dessinez un seul chiffre de 0 à 9.<br>
-            • Écrivez suffisamment grand.<br>
-            • Évitez de toucher les bordures.<br>
-            • Cliquez sur Reconnaître.
-        </div>
-        """)
+            importer_image("dessin")
 
     with droite:
 
@@ -888,12 +1011,12 @@ if page == "✍️ Reconnaissance":
             st.subheader("Résultat de l'analyse")
 
             afficher_resultat(
-                st.session_state.resultat_dessin
+                st.session_state.resultat
             )
 
 
 # ==================================================
-# PAGE 2 : IMPORTATION
+# IMPORTATION
 # ==================================================
 
 elif page == "📷 Importation":
@@ -909,77 +1032,63 @@ elif page == "📷 Importation":
 
         with st.container(border=True):
 
-            fichier = st.file_uploader(
-                "Importer un chiffre manuscrit",
-                type=["png", "jpg", "jpeg", "bmp", "webp"]
-            )
-
-            if fichier is not None:
-
-                empreinte = hashlib.sha256(
-                    fichier.getvalue()
-                ).hexdigest()
-
-                if empreinte != st.session_state.empreinte_image:
-
-                    st.session_state.resultat_import = None
-
-                    st.session_state.empreinte_image = empreinte
-
-                try:
-
-                    image = Image.open(fichier)
-
-                    if image.width * image.height > 20000000:
-
-                        st.session_state.resultat_import = None
-                        st.error("Image trop volumineuse.")
-
-                    else:
-
-                        image = ImageOps.exif_transpose(image)
-
-                        st.image(
-                            image,
-                            width=220,
-                            caption="Image originale"
-                        )
-
-                        if st.button(
-                            "Analyser le chiffre",
-                            type="primary"
-                        ):
-
-                            st.session_state.resultat_import = (
-                                predire(image)
-                            )
-
-                except Exception:
-
-                    st.session_state.resultat_import = None
-                    st.error("Image non valide.")
-
-            else:
-
-                st.session_state.resultat_import = None
-                st.session_state.empreinte_image = None
-
-                st.info("Importez une image pour commencer.")
+            importer_image("image_externe")
 
     with droite:
 
         with st.container(border=True):
 
             afficher_resultat(
-                st.session_state.resultat_import
+                st.session_state.resultat
             )
 
 
 # ==================================================
-# PAGE 3 : PERFORMANCES
+# GRAPHIQUES SCIENTIFIQUES
 # ==================================================
 
-elif page == "📊 Performances":
+@st.cache_data
+def charger_graphique(nom):
+
+    for extension in [
+        "png", "webp", "jpg", "jpeg"
+    ]:
+
+        chemin = ARTIFACTS / f"{nom}.{extension}"
+
+        if chemin.exists():
+            return chemin.read_bytes()
+
+    return None
+
+
+def afficher_graphique(nom, titre, commentaire):
+
+    with st.container(border=True):
+
+        st.subheader(titre)
+
+        graphique = charger_graphique(nom)
+
+        if graphique is not None:
+
+            st.image(
+                graphique,
+                use_container_width=True
+            )
+
+            st.caption(commentaire)
+
+        else:
+
+            st.info("Graphique non disponible.")
+
+
+# ==================================================
+# PERFORMANCES
+# ==================================================
+
+if page == "📊 Performances":
 
     st.subheader("Évaluation scientifique du CNN")
 
@@ -1018,8 +1127,8 @@ elif page == "📊 Performances":
         afficher_graphique(
             "confusion_matrix",
             "Matrice de confusion",
-            "La diagonale dominante indique une "
-            "majorité de classifications correctes."
+            "La diagonale dominante indique "
+            "une majorité de classifications correctes."
         )
 
     with droite:
@@ -1029,13 +1138,18 @@ elif page == "📊 Performances":
             <div class="info-title">
                 Interprétation scientifique
             </div>
+
             La matrice de confusion permet
             d'évaluer les performances du réseau
             pour chaque classe de chiffres.
+
             <br><br>
+
             Les valeurs diagonales représentent
             les classifications correctes.
+
             <br><br>
+
             Les valeurs hors diagonale représentent
             les erreurs de classification.
         </div>
@@ -1049,7 +1163,7 @@ elif page == "📊 Performances":
 
 
 # ==================================================
-# PAGE 4 : ARCHITECTURE
+# ARCHITECTURE
 # ==================================================
 
 elif page == "🧠 Architecture":
@@ -1135,15 +1249,22 @@ elif page == "🧠 Architecture":
             <div class="info-title">
                 Fonctionnement du CNN
             </div>
+
             <strong>Convolution :</strong>
             extraction des caractéristiques.
+
             <br><br>
+
             <strong>MaxPooling :</strong>
             réduction des dimensions spatiales.
+
             <br><br>
+
             <strong>Dropout :</strong>
             régularisation du réseau.
+
             <br><br>
+
             <strong>Dense :</strong>
             classification finale.
         </div>
@@ -1151,7 +1272,7 @@ elif page == "🧠 Architecture":
 
 
 # ==================================================
-# PAGE 5 : A PROPOS
+# A PROPOS
 # ==================================================
 
 elif page == "👤 À propos":
@@ -1183,14 +1304,17 @@ elif page == "👤 À propos":
         <div class="info-title">
             Présentation du projet
         </div>
+
         DigitVision AI est une application
         interactive de reconnaissance de chiffres
         manuscrits reposant sur un CNN entraîné
         sur le dataset MNIST.
+
         <br><br>
+
         Technologies : Python, PyTorch,
         Deep Learning, Computer Vision,
-        JavaScript, Streamlit et GitHub.
+        Streamlit et GitHub.
     </div>
     """)
 
