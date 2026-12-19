@@ -4,7 +4,9 @@ import streamlit.components.v1 as components
 import torch
 import numpy as np
 import hashlib
+import base64
 
+from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageOps
 from src.model import ReseauCNN
@@ -40,9 +42,8 @@ GITHUB = (
 st.html("""
 <style>
 
-html, body, .stApp,
-h1, h2, h3, h4, p, label,
-button, input, textarea,
+html, body, .stApp, h1, h2, h3, h4,
+p, label, button, input, textarea,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMetricLabel"],
 [data-testid="stMetricValue"] {
@@ -295,10 +296,6 @@ div[data-testid="stRadio"] label:has(input:checked) {
     border-radius: 14px;
 }
 
-[data-testid="stImage"] img {
-    border-radius: 10px;
-}
-
 hr {
     border-color: #25364e !important;
 }
@@ -380,7 +377,55 @@ for cle, valeur in {
 }.items():
 
     if cle not in st.session_state:
+
         st.session_state[cle] = valeur
+
+
+# ==================================================
+# AFFICHAGE DES IMAGES SANS ST.IMAGE
+# ==================================================
+
+def afficher_image_html(image, largeur=500, legende=""):
+
+    if isinstance(image, bytes):
+
+        image = Image.open(BytesIO(image))
+
+    image = image.convert("RGB")
+
+    image.thumbnail((1600, 1600))
+
+    buffer = BytesIO()
+
+    image.save(buffer, format="PNG")
+
+    encoded = base64.b64encode(
+        buffer.getvalue()
+    ).decode("utf-8")
+
+    st.html(f"""
+    <div style="
+        text-align:center;
+        margin:12px 0;
+    ">
+
+        <img
+            src="data:image/png;base64,{encoded}"
+            style="
+                width:100%;
+                max-width:{largeur}px;
+                height:auto;
+                border-radius:12px;
+                border:1px solid #34506a;
+            "
+        >
+
+    </div>
+    """)
+
+    if legende:
+
+        st.caption(legende)
 
 
 # ==================================================
@@ -514,13 +559,17 @@ def afficher_resultat(resultat):
 
         st.html("""
         <div class="prediction-card">
+
             <div class="prediction-label">
                 EN ATTENTE D'ANALYSE
             </div>
+
             <div class="prediction-digit">?</div>
+
             <div style="color:#94a3b8">
                 Importez un chiffre pour commencer.
             </div>
+
         </div>
         """)
 
@@ -531,22 +580,29 @@ def afficher_resultat(resultat):
 
     st.html(f"""
     <div class="prediction-card">
+
         <div class="prediction-label">
             CHIFFRE RECONNU
         </div>
+
         <div class="prediction-digit">
             {chiffre}
         </div>
+
         <div class="prediction-confidence">
             {confiance:.2%}
         </div>
+
         <div class="prediction-label">
             SCORE DE CONFIANCE
         </div>
+
     </div>
     """)
 
-    st.progress(confiance)
+    st.progress(
+        max(0.0, min(1.0, confiance))
+    )
 
     if confiance >= 0.80:
 
@@ -554,11 +610,15 @@ def afficher_resultat(resultat):
 
     elif confiance >= 0.50:
 
-        st.warning("Prédiction relativement incertaine.")
+        st.warning(
+            "Prédiction relativement incertaine."
+        )
 
     else:
 
-        st.warning("Essayez un chiffre plus lisible.")
+        st.warning(
+            "Essayez un chiffre plus lisible."
+        )
 
     st.subheader("Distribution des probabilités")
 
@@ -578,18 +638,24 @@ def afficher_resultat(resultat):
 
         contenu += f"""
         <div class="prob-row">
+
             <div class="prob-label">{i}</div>
+
             <div class="prob-track">
+
                 <div style="
                     width:{valeur:.5f}%;
                     height:100%;
                     background:{couleur};
                     border-radius:20px;
                 "></div>
+
             </div>
+
             <div class="prob-value">
                 {valeur:.2f}%
             </div>
+
         </div>
         """
 
@@ -597,13 +663,13 @@ def afficher_resultat(resultat):
 
     with st.expander("Image prétraitée"):
 
-        st.image(
+        afficher_image_html(
             resultat["image"].resize(
                 (224, 224),
                 Image.Resampling.NEAREST
             ),
-            width=180,
-            caption="Entrée du CNN : 28 × 28 pixels"
+            largeur=180,
+            legende="Entrée du CNN : 28 × 28 pixels"
         )
 
     st.caption(
@@ -613,7 +679,7 @@ def afficher_resultat(resultat):
 
 
 # ==================================================
-# ZONE DE DESSIN HTML / JAVASCRIPT
+# ZONE DE DESSIN
 # ==================================================
 
 def zone_dessin():
@@ -900,10 +966,10 @@ def importer_image(cle):
 
         image = ImageOps.exif_transpose(image)
 
-        st.image(
-            image,
-            width=180,
-            caption="Image originale"
+        afficher_image_html(
+            image.copy(),
+            largeur=220,
+            legende="Image originale"
         )
 
         if st.button(
@@ -955,14 +1021,19 @@ def afficher_graphique(nom, titre, commentaire):
 
         if graphique is not None:
 
-            # Compatible avec Streamlit 1.39.0
+            try:
 
-            st.image(
-                graphique,
-                use_column_width=True
-            )
+                afficher_image_html(
+                    graphique,
+                    largeur=900,
+                    legende=commentaire
+                )
 
-            st.caption(commentaire)
+            except Exception:
+
+                st.warning(
+                    "Impossible d'afficher ce graphique."
+                )
 
         else:
 
@@ -979,6 +1050,7 @@ with st.sidebar:
 
     st.html(f"""
     <div class="info-card">
+
         <div class="info-title">
             Développement de l'application
         </div>
@@ -992,11 +1064,13 @@ with st.sidebar:
         <br>
 
         ENEAM
+
     </div>
     """)
 
     st.html("""
     <div class="info-card">
+
         <div class="info-title">
             Informations techniques
         </div>
@@ -1013,8 +1087,7 @@ with st.sidebar:
 
     st.link_button(
         "Code source GitHub",
-        GITHUB,
-        use_container_width=True
+        GITHUB
     )
 
 
@@ -1068,9 +1141,7 @@ nombre_parametres = sum(
 c1, c2, c3, c4 = st.columns(4)
 
 c1.metric("Accuracy MNIST", "98,38 %")
-
 c2.metric("Classes", "10")
-
 c3.metric("Époques", "5")
 
 c4.metric(
@@ -1220,9 +1291,7 @@ elif page == "📊 Performances":
     p1, p2, p3 = st.columns(3)
 
     p1.metric("Accuracy", "98,38 %")
-
     p2.metric("Taux d'erreur", "1,62 %")
-
     p3.metric("Images de test", "10 000")
 
     st.divider()
@@ -1495,8 +1564,7 @@ elif page == "👤 À propos":
 
     st.link_button(
         "Consulter le dépôt GitHub",
-        GITHUB,
-        use_container_width=True
+        GITHUB
     )
 
     st.caption(
