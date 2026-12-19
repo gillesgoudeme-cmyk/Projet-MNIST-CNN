@@ -1,9 +1,14 @@
-numpy
-requests
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch
 torchvision
+numpy
+requests
 tqdm
-opencv-python
+opencv-python-headless
 torchsummary
 matplotlib
 scikit-learn
+pandas
+Pillow
+streamlit==1.40.2
+streamlit-drawable-canvas==0.9.3
