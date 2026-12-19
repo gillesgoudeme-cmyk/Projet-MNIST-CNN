@@ -11,12 +11,12 @@ from streamlit_drawable_canvas import st_canvas
 from src.model import ReseauCNN
 
 
-# ======================================================
+# =====================================================
 # CONFIGURATION
-# ======================================================
+# =====================================================
 
 st.set_page_config(
-    page_title="DigitVision AI | MNIST CNN",
+    page_title="DigitVision AI | Gilles GOUDEME",
     page_icon="🧠",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -26,16 +26,19 @@ ROOT = Path(__file__).resolve().parent
 ARTIFACTS = ROOT / "artifacts"
 MODEL_PATH = ARTIFACTS / "model.pt"
 
+AUTEUR = "GOUDEME Gilles Hamade Manhouèdo"
 
-def html(contenu):
-    st.html(contenu)
+GITHUB = (
+    "https://github.com/gillesgoudeme-cmyk/"
+    "Projet-MNIST-CNN-ANAGO-BOSSA-GOUDEME-TCHEBE"
+)
 
 
-# ======================================================
-# DESIGN CSS
-# ======================================================
+# =====================================================
+# DESIGN
+# =====================================================
 
-html("""
+st.html("""
 <style>
 
 :root {
@@ -47,8 +50,6 @@ html("""
     --muted: #94a3b8;
 }
 
-/* TYPOGRAPHIE */
-
 html, body, .stApp,
 h1, h2, h3, h4, h5,
 p, label, button, input, textarea,
@@ -58,8 +59,6 @@ p, label, button, input, textarea,
     font-family: "Maiandra GD", "Trebuchet MS",
                  sans-serif !important;
 }
-
-/* ARRIERE-PLAN */
 
 .stApp {
     background: radial-gradient(
@@ -75,12 +74,10 @@ p, label, button, input, textarea,
 }
 
 .block-container {
-    max-width: 1350px;
+    max-width: 1380px;
     padding-top: 3rem;
     padding-bottom: 2rem;
 }
-
-/* TITRES */
 
 h1 {
     color: #f1f5f9 !important;
@@ -94,7 +91,117 @@ h2 {
 
 h3 {
     color: #4de0ca !important;
-    font-size: 1.35rem !important;
+    font-size: 1.3rem !important;
+}
+
+/* BANNIERE PRINCIPALE */
+
+.hero {
+    background: linear-gradient(
+        120deg, #102a43, #134e4a
+    );
+    border: 1px solid #28566b;
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 18px;
+}
+
+.hero-label {
+    color: #5eead4;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    font-weight: bold;
+}
+
+.hero-title {
+    font-size: clamp(32px, 5vw, 50px);
+    font-weight: bold;
+    color: #ffffff;
+    margin: 10px 0;
+}
+
+.hero-description {
+    color: #cbd5e1;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.hero-author {
+    color: #ffffff;
+    font-size: 16px;
+    margin-top: 22px;
+    font-weight: bold;
+}
+
+.hero-role {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 18px;
+    background: rgba(45,212,191,0.12);
+    border: 1px solid rgba(45,212,191,0.25);
+    color: #5eead4;
+    padding: 7px 15px;
+    border-radius: 25px;
+    font-size: 12px;
+}
+
+/* CARTES STATISTIQUES */
+
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg, #152338, #101b2d
+    );
+    border: 1px solid #293c54;
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 105px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #94a3b8 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #4de0ca !important;
+    font-size: 1.8rem !important;
+    font-weight: bold !important;
+}
+
+/* NAVIGATION */
+
+div[data-testid="stRadio"] div[role="radiogroup"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #111d30;
+    border: 1px solid #25364e;
+    border-radius: 14px;
+    padding: 8px;
+}
+
+div[data-testid="stRadio"] label {
+    background: #152338;
+    border: 1px solid #293c54;
+    border-radius: 9px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+div[data-testid="stRadio"] label:hover {
+    background: #164e63;
+    border-color: #4de0ca;
+}
+
+div[data-testid="stRadio"] label:has(
+    input:checked
+) {
+    background: #164e63;
+    border-color: #4de0ca;
 }
 
 /* BARRE LATERALE */
@@ -117,90 +224,7 @@ h3 {
     margin-bottom: 24px;
 }
 
-.sidebar-card {
-    background: #111d30;
-    border: 1px solid #25364e;
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 12px;
-    color: #cbd5e1;
-    line-height: 1.9;
-}
-
-/* BANNIERE */
-
-.hero {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(
-        120deg, #102a43, #134e4a
-    );
-    border: 1px solid #28566b;
-    border-radius: 20px;
-    padding: 32px;
-    margin-bottom: 20px;
-}
-
-.hero-label {
-    color: #5eead4;
-    font-size: 11px;
-    letter-spacing: 2.5px;
-    font-weight: bold;
-}
-
-.hero-title {
-    font-size: clamp(30px, 5vw, 48px);
-    font-weight: bold;
-    color: #ffffff;
-    margin: 12px 0;
-}
-
-.hero-description {
-    color: #cbd5e1;
-    font-size: 16px;
-    line-height: 1.7;
-    max-width: 850px;
-}
-
-.status {
-    display: inline-block;
-    margin-top: 18px;
-    background: rgba(45,212,191,0.12);
-    border: 1px solid rgba(45,212,191,0.25);
-    color: #5eead4;
-    padding: 7px 15px;
-    border-radius: 25px;
-    font-size: 13px;
-}
-
-/* CARTES STATISTIQUES */
-
-[data-testid="stMetric"] {
-    background: linear-gradient(
-        145deg, #152338, #101b2d
-    );
-    border: 1px solid #293c54;
-    border-radius: 14px;
-    padding: 18px;
-    min-height: 110px;
-}
-
-[data-testid="stMetricLabel"] {
-    color: #94a3b8 !important;
-}
-
-[data-testid="stMetricValue"] {
-    color: #4de0ca !important;
-    font-size: 1.8rem !important;
-    font-weight: bold !important;
-}
-
-/* CONTENEURS */
-
-[data-testid="stVerticalBlockBorderWrapper"] {
-    border-color: #25364e !important;
-    border-radius: 15px !important;
-}
+/* CARTES INFORMATIVES */
 
 .info-card {
     background: #111d30;
@@ -217,6 +241,11 @@ h3 {
     font-size: 18px;
     font-weight: bold;
     margin-bottom: 10px;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: #25364e !important;
+    border-radius: 15px !important;
 }
 
 /* BOUTONS */
@@ -236,36 +265,9 @@ h3 {
 .stButton > button:hover {
     background: #0f766e;
     border-color: #5eead4;
-    box-shadow: 0 4px 15px rgba(20,184,166,0.2);
 }
 
-/* ONGLETS */
-
-.stTabs [data-baseweb="tab-list"] {
-    background: #111d30;
-    border: 1px solid #25364e;
-    border-radius: 12px;
-    padding: 6px;
-    gap: 5px;
-    overflow-x: auto;
-}
-
-.stTabs [data-baseweb="tab"] {
-    color: #94a3b8;
-    border-radius: 8px;
-    padding: 10px 15px;
-}
-
-.stTabs [aria-selected="true"] {
-    background: #164e63 !important;
-    color: #4de0ca !important;
-}
-
-.stTabs [data-baseweb="tab-highlight"] {
-    background-color: #4de0ca;
-}
-
-/* RESULTATS */
+/* PREDICTION */
 
 .prediction-card {
     background: linear-gradient(
@@ -298,25 +300,34 @@ h3 {
     font-weight: bold;
 }
 
-/* TELEVERSEMENT */
+/* PROBABILITES */
 
-[data-testid="stFileUploaderDropzone"] {
-    background: #111d30;
-    border: 2px dashed #34506a;
-    border-radius: 14px;
-    padding: 20px;
+.prob-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
 }
 
-/* IMAGES */
-
-[data-testid="stImage"] img {
-    border-radius: 10px;
+.prob-label {
+    width: 20px;
+    color: #cbd5e1;
+    font-size: 15px;
 }
 
-/* PROGRESSION */
+.prob-track {
+    flex: 1;
+    height: 10px;
+    background: #25364e;
+    border-radius: 20px;
+    overflow: hidden;
+}
 
-.stProgress > div > div > div > div {
-    background: #4de0ca;
+.prob-value {
+    width: 65px;
+    text-align: right;
+    font-size: 13px;
+    color: #cbd5e1;
 }
 
 /* ARCHITECTURE */
@@ -349,7 +360,22 @@ h3 {
     text-align: center;
 }
 
-/* TABLEAUX */
+/* ELEMENTS GENERAUX */
+
+[data-testid="stFileUploaderDropzone"] {
+    background: #111d30;
+    border: 2px dashed #34506a;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+[data-testid="stImage"] img {
+    border-radius: 10px;
+}
+
+.stProgress > div > div > div > div {
+    background: #4de0ca;
+}
 
 table {
     width: 100%;
@@ -379,7 +405,7 @@ a {
     color: #94a3b8;
     padding: 25px;
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.9;
 }
 
 @media (max-width: 600px) {
@@ -405,9 +431,9 @@ a {
 """)
 
 
-# ======================================================
+# =====================================================
 # CHARGEMENT DU MODELE
-# ======================================================
+# =====================================================
 
 @st.cache_resource
 def charger_modele():
@@ -441,16 +467,15 @@ try:
 except Exception:
 
     st.error(
-        "Impossible de charger le modèle CNN. "
-        "Vérifiez le fichier model.pt."
+        "Impossible de charger le modèle CNN."
     )
 
     st.stop()
 
 
-# ======================================================
-# INITIALISATION DE LA SESSION
-# ======================================================
+# =====================================================
+# SESSION
+# =====================================================
 
 valeurs_initiales = {
     "canvas_version": 0,
@@ -467,9 +492,9 @@ for cle, valeur in valeurs_initiales.items():
         st.session_state[cle] = valeur
 
 
-# ======================================================
+# =====================================================
 # PRETRAITEMENT
-# ======================================================
+# =====================================================
 
 def pretraiter(image):
 
@@ -494,8 +519,6 @@ def pretraiter(image):
 
     pixels = np.asarray(image)
 
-    # Rejeter les images uniformes
-
     if int(pixels.max()) - int(pixels.min()) < 10:
 
         return None, None
@@ -510,8 +533,6 @@ def pretraiter(image):
         pixels[:, 0],
         pixels[:, -1]
     ])
-
-    # MNIST utilise un chiffre blanc sur fond noir
 
     if np.median(bordures) > 127:
 
@@ -557,9 +578,9 @@ def pretraiter(image):
     return tenseur, fond
 
 
-# ======================================================
+# =====================================================
 # PREDICTION
-# ======================================================
+# =====================================================
 
 def predire(image):
 
@@ -603,96 +624,73 @@ def predire(image):
         return None
 
 
-# ======================================================
-# GRAPHIQUE DES PROBABILITES
-# ======================================================
+# =====================================================
+# GRAPHIQUE LEGER DES PROBABILITES
+# =====================================================
 
-def graphique_probabilites(probabilites, chiffre):
+def afficher_probabilites(probabilites, chiffre):
 
-    couleurs = [
-        "#4de0ca" if i == chiffre else "#475569"
-        for i in range(10)
-    ]
+    contenu = ""
 
-    fig, ax = plt.subplots(figsize=(8, 3.6))
+    for i, probabilite in enumerate(probabilites):
 
-    fig.patch.set_facecolor("#111d30")
+        valeur = float(probabilite * 100)
 
-    ax.set_facecolor("#111d30")
-
-    barres = ax.bar(
-        range(10),
-        probabilites * 100,
-        color=couleurs,
-        width=0.62
-    )
-
-    ax.set_xticks(range(10))
-
-    ax.set_xlabel(
-        "Chiffres",
-        color="#94a3b8"
-    )
-
-    ax.set_ylabel(
-        "Probabilité (%)",
-        color="#94a3b8"
-    )
-
-    ax.set_ylim(0, 115)
-
-    ax.tick_params(colors="#cbd5e1")
-
-    for spine in ax.spines.values():
-
-        spine.set_visible(False)
-
-    ax.set_axisbelow(True)
-
-    ax.grid(
-        axis="y",
-        linestyle="--",
-        color="#334155",
-        alpha=0.5
-    )
-
-    for barre, proba in zip(
-        barres, probabilites
-    ):
-
-        valeur = float(proba * 100)
-
-        ax.text(
-            barre.get_x() + barre.get_width() / 2,
-            valeur + 2,
-            f"{valeur:.1f}%",
-            ha="center",
-            color="#e2e8f0",
-            fontsize=8
+        couleur = (
+            "#4de0ca"
+            if i == chiffre
+            else "#64748b"
         )
 
-    fig.tight_layout()
+        contenu += f"""
+        <div class="prob-row">
 
-    st.pyplot(fig)
+            <div class="prob-label">
+                {i}
+            </div>
 
-    plt.close(fig)
+            <div class="prob-track">
+
+                <div style="
+                    width:{valeur:.5f}%;
+                    height:100%;
+                    background:{couleur};
+                    border-radius:20px;
+                "></div>
+
+            </div>
+
+            <div class="prob-value">
+                {valeur:.2f}%
+            </div>
+
+        </div>
+        """
+
+    st.html(contenu)
 
 
-# ======================================================
+# =====================================================
 # AFFICHAGE DES RESULTATS
-# ======================================================
+# =====================================================
 
 def afficher_attente(message):
 
-    html(f"""
+    st.html(f"""
     <div class="prediction-card">
+
         <div class="prediction-label">
             EN ATTENTE D'ANALYSE
         </div>
-        <div class="prediction-digit">?</div>
+
+        <div class="prediction-digit">
+            ?
+        </div>
+
         <div style="color:#94a3b8">
             {message}
         </div>
+
     </div>
     """)
 
@@ -704,20 +702,25 @@ def afficher_resultat(resultat):
     probabilites = resultat["probabilites"]
     image_traitee = resultat["image"]
 
-    html(f"""
+    st.html(f"""
     <div class="prediction-card">
+
         <div class="prediction-label">
             CHIFFRE RECONNU
         </div>
+
         <div class="prediction-digit">
             {chiffre}
         </div>
+
         <div class="prediction-confidence">
             {confiance:.2%}
         </div>
+
         <div class="prediction-label">
             SCORE DE CONFIANCE
         </div>
+
     </div>
     """)
 
@@ -725,7 +728,9 @@ def afficher_resultat(resultat):
 
     if confiance >= 0.80:
 
-        st.success("Score de confiance élevé.")
+        st.success(
+            "Score de confiance élevé."
+        )
 
     elif confiance >= 0.50:
 
@@ -739,14 +744,18 @@ def afficher_resultat(resultat):
             "Essayez un chiffre plus lisible."
         )
 
-    st.subheader("Distribution des probabilités")
+    st.subheader(
+        "Distribution des probabilités"
+    )
 
-    graphique_probabilites(
+    afficher_probabilites(
         probabilites,
         chiffre
     )
 
-    with st.expander("Afficher l'image prétraitée"):
+    with st.expander(
+        "Visualiser l'image prétraitée"
+    ):
 
         st.image(
             image_traitee.resize(
@@ -758,31 +767,54 @@ def afficher_resultat(resultat):
         )
 
     st.caption(
-        "Le score softmax représente la confiance "
-        "du modèle et non une garantie d'exactitude."
+        "Les scores softmax ne garantissent pas "
+        "l'exactitude de chaque prédiction."
     )
 
 
-# ======================================================
+# =====================================================
 # BARRE LATERALE
-# ======================================================
+# =====================================================
 
 with st.sidebar:
 
-    html("""
+    st.html("""
     <div class="sidebar-brand">
         ◈ DigitVision AI
     </div>
+
     <div class="sidebar-subtitle">
         DEEP LEARNING PLATFORM
     </div>
     """)
 
-    html("""
-    <div class="sidebar-card">
-        <strong style="color:#4de0ca">
-            INFORMATIONS DU MODELE
-        </strong><br>
+    st.html(f"""
+    <div class="info-card">
+
+        <div class="info-title">
+            Développement de l'application
+        </div>
+
+        <strong>{AUTEUR}</strong>
+
+        <br><br>
+
+        Ingénierie Statistique et Économique
+
+        <br>
+
+        ENEAM
+
+    </div>
+    """)
+
+    st.html("""
+    <div class="info-card">
+
+        <div class="info-title">
+            Informations techniques
+        </div>
+
         Framework : PyTorch<br>
         Architecture : CNN<br>
         Dataset : MNIST<br>
@@ -790,45 +822,26 @@ with st.sidebar:
         Loss : CrossEntropyLoss<br>
         Batch size : 64<br>
         Époques : 5
+
     </div>
     """)
 
-    html("""
-    <div class="sidebar-card">
-        <strong style="color:#4de0ca">
-            EQUIPE DE REALISATION
-        </strong><br>
-        ANAGO A. Gaétan<br>
-        BOSSA Marielle<br>
-        GOUDEME Hamade<br>
-        TCHEBE Mendel
-    </div>
-    """)
-
-    html("""
-    <div class="sidebar-card">
-        <strong style="color:#4de0ca">
-            INSTITUTION
-        </strong><br>
-        ENEAM<br>
-        Ingénierie Statistique et Économique
-    </div>
-    """)
-
-    st.markdown(
-        "[Consulter le code source GitHub]"
-        "(https://github.com/gillesgoudeme-cmyk/"
-        "Projet-MNIST-CNN-ANAGO-BOSSA-GOUDEME-TCHEBE)"
+    st.link_button(
+        "Consulter le code source",
+        GITHUB,
+        use_container_width=True
     )
 
-    st.caption("DigitVision AI · Version 1.1")
+    st.caption(
+        "DigitVision AI · Version 2.0"
+    )
 
 
-# ======================================================
-# BANNIERE PRINCIPALE
-# ======================================================
+# =====================================================
+# BANNIERE
+# =====================================================
 
-html("""
+st.html(f"""
 <div class="hero">
 
     <div class="hero-label">
@@ -847,6 +860,14 @@ html("""
         grâce au Deep Learning.
     </div>
 
+    <div class="hero-author">
+        {AUTEUR}
+    </div>
+
+    <div class="hero-role">
+        Ingénierie Statistique et Économique · ENEAM
+    </div>
+
     <div class="status">
         ● Modèle CNN chargé
     </div>
@@ -855,9 +876,9 @@ html("""
 """)
 
 
-# ======================================================
+# =====================================================
 # INDICATEURS
-# ======================================================
+# =====================================================
 
 nombre_parametres = sum(
     p.numel()
@@ -888,32 +909,42 @@ c4.metric(
 )
 
 st.caption(
-    "Accuracy rapportée lors de l'évaluation "
-    "originale sur le jeu de test MNIST."
+    "Accuracy rapportée sur le jeu de test MNIST."
 )
 
 st.divider()
 
 
-# ======================================================
-# NAVIGATION
-# ======================================================
+# =====================================================
+# NAVIGATION CONDITIONNELLE
+# =====================================================
 
-tab1, tab2, tab3, tab4 = st.tabs([
-    "✍️ Reconnaissance",
-    "📷 Importation",
-    "📊 Performances",
-    "🧠 Architecture"
-])
+page = st.radio(
+    "Navigation",
+    [
+        "✍️ Reconnaissance",
+        "📷 Importation",
+        "📊 Performances",
+        "🧠 Architecture",
+        "👤 À propos"
+    ],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="navigation"
+)
+
+st.divider()
 
 
-# ======================================================
-# ONGLET 1 : DESSIN
-# ======================================================
+# =====================================================
+# PAGE 1 : RECONNAISSANCE
+# =====================================================
 
-with tab1:
+if page == "✍️ Reconnaissance":
 
-    st.subheader("Reconnaissance interactive")
+    st.subheader(
+        "Reconnaissance interactive"
+    )
 
     st.caption(
         "Dessinez un chiffre manuscrit de 0 à 9."
@@ -928,7 +959,9 @@ with tab1:
 
         with st.container(border=True):
 
-            st.subheader("Zone de dessin")
+            st.subheader(
+                "Zone de dessin"
+            )
 
             canvas = st_canvas(
                 fill_color="white",
@@ -1008,15 +1041,18 @@ with tab1:
                         "Dessinez d'abord un chiffre."
                     )
 
-        html("""
+        st.html("""
         <div class="info-card">
+
             <div class="info-title">
                 Conseils d'utilisation
             </div>
+
             • Dessinez un seul chiffre.<br>
             • Écrivez suffisamment grand.<br>
             • Évitez de toucher les bordures.<br>
             • Cliquez sur Analyser.
+
         </div>
         """)
 
@@ -1024,7 +1060,9 @@ with tab1:
 
         with st.container(border=True):
 
-            st.subheader("Résultat de l'analyse")
+            st.subheader(
+                "Résultat de l'analyse"
+            )
 
             if st.session_state.resultat_dessin is not None:
 
@@ -1039,17 +1077,18 @@ with tab1:
                 )
 
 
-# ======================================================
-# ONGLET 2 : IMPORTATION
-# ======================================================
+# =====================================================
+# PAGE 2 : IMPORTATION
+# =====================================================
 
-with tab2:
+elif page == "📷 Importation":
 
-    st.subheader("Analyse d'une image externe")
+    st.subheader(
+        "Analyse d'une image externe"
+    )
 
     st.caption(
-        "Importez une image contenant un seul "
-        "chiffre manuscrit."
+        "Importez une image contenant un seul chiffre."
     )
 
     col_import, col_prediction = st.columns(
@@ -1160,9 +1199,25 @@ with tab2:
                 )
 
 
-# ======================================================
-# AFFICHAGE DES GRAPHIQUES SCIENTIFIQUES
-# ======================================================
+# =====================================================
+# CACHE DES GRAPHIQUES
+# =====================================================
+
+@st.cache_data
+def charger_graphique(nom):
+
+    for extension in [
+        "png", "webp", "jpg", "jpeg"
+    ]:
+
+        chemin = ARTIFACTS / f"{nom}.{extension}"
+
+        if chemin.exists():
+
+            return chemin.read_bytes()
+
+    return None
+
 
 def afficher_graphique(nom, titre, interpretation):
 
@@ -1170,26 +1225,20 @@ def afficher_graphique(nom, titre, interpretation):
 
         st.subheader(titre)
 
-        for extension in [
-            "png", "webp", "jpg", "jpeg"
-        ]:
+        graphique = charger_graphique(nom)
 
-            chemin = ARTIFACTS / f"{nom}.{extension}"
+        if graphique is not None:
 
-            if chemin.exists():
+            st.image(
+                graphique,
+                use_container_width=True
+            )
 
-                st.image(
-                    str(chemin),
-                    use_container_width=True
-                )
-
-                html(f"""
-                <div class="info-card">
-                    {interpretation}
-                </div>
-                """)
-
-                break
+            st.html(f"""
+            <div class="info-card">
+                {interpretation}
+            </div>
+            """)
 
         else:
 
@@ -1198,15 +1247,17 @@ def afficher_graphique(nom, titre, interpretation):
             )
 
 
-# ======================================================
-# ONGLET 3 : PERFORMANCES
-# ======================================================
+# =====================================================
+# PAGE 3 : PERFORMANCES
+# =====================================================
 
-with tab3:
+if page == "📊 Performances":
 
-    st.subheader("Évaluation scientifique")
+    st.subheader(
+        "Évaluation scientifique du modèle"
+    )
 
-    html("""
+    st.html("""
     <div class="info-card">
 
         <div class="info-title">
@@ -1279,18 +1330,12 @@ with tab3:
 
     with commentaire:
 
-        html("""
+        st.html("""
         <div class="info-card">
 
             <div class="info-title">
                 Interprétation scientifique
             </div>
-
-            La matrice de confusion permet
-            d'évaluer les performances du modèle
-            pour chaque classe de chiffres.
-
-            <br><br>
 
             Les valeurs diagonales représentent
             les classifications correctes.
@@ -1302,37 +1347,39 @@ with tab3:
 
             <br><br>
 
-            Certaines confusions peuvent concerner
-            des chiffres dont les formes manuscrites
-            sont visuellement proches.
+            Les confusions résiduelles peuvent
+            concerner des chiffres dont les formes
+            manuscrites sont visuellement proches.
 
         </div>
         """)
 
         st.warning(
-            "L'accuracy obtenue sur MNIST ne garantit "
-            "pas une performance identique sur des "
+            "Les performances sur MNIST ne garantissent "
+            "pas une accuracy identique sur des "
             "photographies ou des dessins libres."
         )
 
 
-# ======================================================
-# ONGLET 4 : ARCHITECTURE
-# ======================================================
+# =====================================================
+# PAGE 4 : ARCHITECTURE
+# =====================================================
 
-with tab4:
+elif page == "🧠 Architecture":
 
-    st.subheader("Architecture du réseau neuronal")
+    st.subheader(
+        "Architecture du réseau neuronal"
+    )
 
-    html("""
+    st.html("""
     <div class="info-card">
 
         <div class="info-title">
             Convolutional Neural Network
         </div>
 
-        Le réseau extrait progressivement
-        les caractéristiques visuelles des images
+        Le réseau extrait progressivement les
+        caractéristiques visuelles des images
         avant de réaliser leur classification.
 
     </div>
@@ -1371,7 +1418,7 @@ with tab4:
 
         for i, (titre, detail) in enumerate(couches):
 
-            html(f"""
+            st.html(f"""
             <div class="architecture-layer">
 
                 <div class="architecture-title">
@@ -1387,7 +1434,7 @@ with tab4:
 
             if i < len(couches) - 1:
 
-                html("""
+                st.html("""
                 <div class="architecture-arrow">
                     ↓
                 </div>
@@ -1395,7 +1442,9 @@ with tab4:
 
     with arch2:
 
-        st.subheader("Hyperparamètres")
+        st.subheader(
+            "Hyperparamètres"
+        )
 
         st.markdown(
             "| Paramètre | Valeur |\n"
@@ -1415,7 +1464,7 @@ with tab4:
             f"{nombre_parametres:,}".replace(",", " ")
         )
 
-        html("""
+        st.html("""
         <div class="info-card">
 
             <div class="info-title">
@@ -1449,30 +1498,136 @@ with tab4:
         """)
 
 
-# ======================================================
+# =====================================================
+# PAGE 5 : A PROPOS
+# =====================================================
+
+elif page == "👤 À propos":
+
+    st.subheader(
+        "À propos de DigitVision AI"
+    )
+
+    st.html(f"""
+    <div class="hero">
+
+        <div class="hero-label">
+            DEVELOPPEMENT DE L'APPLICATION
+        </div>
+
+        <div style="
+            font-size:28px;
+            color:#ffffff;
+            font-weight:bold;
+            margin:15px 0;
+        ">
+            {AUTEUR}
+        </div>
+
+        <div class="hero-description">
+
+            Ingénierie Statistique et Économique
+
+            <br>
+
+            École Nationale d'Économie Appliquée
+            et de Management — ENEAM
+
+        </div>
+
+    </div>
+    """)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.html("""
+        <div class="info-card">
+
+            <div class="info-title">
+                Présentation du projet
+            </div>
+
+            DigitVision AI est une application
+            interactive de reconnaissance de chiffres
+            manuscrits reposant sur un réseau
+            de neurones convolutionnel.
+
+            <br><br>
+
+            Elle permet d'exploiter un modèle
+            entraîné sur MNIST dans une interface
+            accessible directement depuis un navigateur.
+
+        </div>
+        """)
+
+    with col2:
+
+        st.html("""
+        <div class="info-card">
+
+            <div class="info-title">
+                Technologies mobilisées
+            </div>
+
+            • Python<br>
+            • PyTorch<br>
+            • Deep Learning<br>
+            • Computer Vision<br>
+            • Traitement d'images<br>
+            • Streamlit<br>
+            • Git et GitHub
+
+        </div>
+        """)
+
+    st.link_button(
+        "Consulter le dépôt GitHub",
+        GITHUB,
+        use_container_width=True
+    )
+
+    st.caption(
+        "L'application web s'appuie sur le modèle "
+        "du projet académique MNIST CNN."
+    )
+
+
+# =====================================================
 # PIED DE PAGE
-# ======================================================
+# =====================================================
 
 st.divider()
 
-html("""
+st.html(f"""
 <div class="custom-footer">
 
-    <strong style="color:#4de0ca;font-size:18px">
+    <strong style="
+        color:#4de0ca;
+        font-size:19px;
+    ">
         DigitVision AI
     </strong>
 
     <br><br>
 
-    Projet MNIST CNN — ENEAM
+    Développement de l'application web
 
     <br>
 
-    Python · PyTorch · Streamlit · Computer Vision
+    <strong style="color:#e2e8f0">
+        {AUTEUR}
+    </strong>
+
+    <br>
+
+    Ingénierie Statistique et Économique · ENEAM
 
     <br><br>
 
-    ANAGO · BOSSA · GOUDEME · TCHEBE
+    Python · PyTorch · Streamlit · Computer Vision
 
 </div>
 """)
