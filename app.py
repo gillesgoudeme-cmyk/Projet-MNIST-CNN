@@ -961,20 +961,18 @@ if page == "✍️ Reconnaissance":
                 "Zone de dessin"
             )
 
-            canvas = st_canvas(
-                fill_color="white",
-                stroke_width=20,
-                stroke_color="#FFFFFF",
-                background_color="#000000",
-                height=240,
-                width=240,
-                drawing_mode="freedraw",
-                display_toolbar=False,
-                update_streamlit=True,
-                key=(
-                    f"canvas_"
-                    f"{st.session_state.canvas_version}"
-                )
+           canvas = st_canvas(
+    fill_color="white",
+    stroke_width=20,
+    stroke_color="#FFFFFF",
+    background_color="#000000",
+    height=240,
+    width=240,
+    drawing_mode="freedraw",
+    display_toolbar=False,
+    update_streamlit=True,
+    key=f"canvas_{st.session_state.canvas_version}"
+)
             )
 
             if canvas.image_data is not None:
