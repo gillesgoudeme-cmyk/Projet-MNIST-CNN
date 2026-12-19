@@ -40,8 +40,9 @@ GITHUB = (
 st.html("""
 <style>
 
-html, body, .stApp, h1, h2, h3, h4,
-p, label, button, input, textarea,
+html, body, .stApp,
+h1, h2, h3, h4, p, label,
+button, input, textarea,
 [data-testid="stMarkdownContainer"],
 [data-testid="stMetricLabel"],
 [data-testid="stMetricValue"] {
@@ -350,13 +351,19 @@ def charger_modele():
 
 
 if not MODEL_PATH.exists():
-    st.error("Le fichier artifacts/model.pt est introuvable.")
+
+    st.error(
+        "Le fichier artifacts/model.pt est introuvable."
+    )
+
     st.stop()
 
 try:
+
     modele = charger_modele()
 
 except Exception:
+
     st.error("Impossible de charger le modèle CNN.")
     st.stop()
 
@@ -366,8 +373,10 @@ except Exception:
 # ==================================================
 
 for cle, valeur in {
-    "resultat": None,
-    "empreinte_image": None
+    "resultat_dessin": None,
+    "resultat_import": None,
+    "empreinte_dessin": None,
+    "empreinte_import": None
 }.items():
 
     if cle not in st.session_state:
@@ -402,6 +411,7 @@ def pretraiter(image):
     pixels = np.asarray(image)
 
     if int(pixels.max()) - int(pixels.min()) < 10:
+
         return None, None
 
     image = ImageOps.autocontrast(image)
@@ -416,6 +426,7 @@ def pretraiter(image):
     ])
 
     if np.median(bordures) > 127:
+
         image = ImageOps.invert(image)
 
     masque = image.point(
@@ -425,6 +436,7 @@ def pretraiter(image):
     bbox = masque.getbbox()
 
     if bbox is None:
+
         return None, None
 
     image = image.crop(bbox)
@@ -466,7 +478,11 @@ def predire(image):
     tenseur, image_traitee = pretraiter(image)
 
     if tenseur is None:
-        st.warning("Aucun chiffre exploitable détecté.")
+
+        st.warning(
+            "Aucun chiffre exploitable détecté."
+        )
+
         return None
 
     with torch.inference_mode():
@@ -532,6 +548,18 @@ def afficher_resultat(resultat):
 
     st.progress(confiance)
 
+    if confiance >= 0.80:
+
+        st.success("Score de confiance élevé.")
+
+    elif confiance >= 0.50:
+
+        st.warning("Prédiction relativement incertaine.")
+
+    else:
+
+        st.warning("Essayez un chiffre plus lisible.")
+
     st.subheader("Distribution des probabilités")
 
     contenu = ""
@@ -593,8 +621,10 @@ def zone_dessin():
     components.html(
         """
         <!DOCTYPE html>
-        <html>
+        <html lang="fr">
         <head>
+        <meta charset="UTF-8">
+
         <style>
 
         body {
@@ -622,6 +652,7 @@ def zone_dessin():
         .buttons {
             display: flex;
             justify-content: center;
+            flex-wrap: wrap;
             gap: 10px;
             margin-top: 12px;
         }
@@ -659,6 +690,7 @@ def zone_dessin():
             </canvas>
 
             <div class="buttons">
+
                 <button id="clear">
                     Effacer
                 </button>
@@ -666,11 +698,12 @@ def zone_dessin():
                 <button id="download">
                     Télécharger le dessin
                 </button>
+
             </div>
 
             <p>
-                Dessinez un chiffre, puis téléchargez-le
-                pour lancer son analyse.
+                Dessinez un chiffre, téléchargez-le,
+                puis importez-le pour son analyse.
             </p>
 
         </div>
@@ -686,11 +719,15 @@ def zone_dessin():
         let hasInk = false;
 
         function reset() {
+
             ctx.fillStyle = "#000000";
+
             ctx.fillRect(
                 0, 0, canvas.width, canvas.height
             );
+
             hasInk = false;
+            drawing = false;
         }
 
         reset();
@@ -713,6 +750,8 @@ def zone_dessin():
             "pointerdown",
             function(e) {
 
+                e.preventDefault();
+
                 drawing = true;
                 hasInk = true;
 
@@ -729,7 +768,11 @@ def zone_dessin():
                 ctx.lineJoin = "round";
 
                 ctx.beginPath();
-                ctx.arc(p.x, p.y, 10, 0, Math.PI*2);
+
+                ctx.arc(
+                    p.x, p.y, 10, 0, Math.PI * 2
+                );
+
                 ctx.fill();
 
                 ctx.beginPath();
@@ -754,6 +797,7 @@ def zone_dessin():
         );
 
         function stop() {
+
             drawing = false;
             ctx.beginPath();
         }
@@ -766,6 +810,10 @@ def zone_dessin():
             "pointercancel", stop
         );
 
+        canvas.addEventListener(
+            "lostpointercapture", stop
+        );
+
         document.getElementById("clear")
             .addEventListener("click", reset);
 
@@ -773,7 +821,11 @@ def zone_dessin():
             .addEventListener("click", function() {
 
                 if (!hasInk) {
-                    alert("Dessinez d'abord un chiffre.");
+
+                    alert(
+                        "Dessinez d'abord un chiffre."
+                    );
+
                     return;
                 }
 
@@ -785,7 +837,11 @@ def zone_dessin():
                 link.href =
                     canvas.toDataURL("image/png");
 
+                document.body.appendChild(link);
+
                 link.click();
+
+                link.remove();
             });
 
         </script>
@@ -793,7 +849,7 @@ def zone_dessin():
         </body>
         </html>
         """,
-        height=390,
+        height=420,
         scrolling=False
     )
 
@@ -804,33 +860,45 @@ def zone_dessin():
 
 def importer_image(cle):
 
+    resultat_key = f"resultat_{cle}"
+    empreinte_key = f"empreinte_{cle}"
+
     fichier = st.file_uploader(
         "Importer un chiffre manuscrit",
         type=["png", "jpg", "jpeg", "bmp", "webp"],
-        key=cle
+        key=f"upload_{cle}"
     )
 
     if fichier is None:
-        st.session_state.resultat = None
-        st.session_state.empreinte_image = None
+
+        st.session_state[resultat_key] = None
+        st.session_state[empreinte_key] = None
+
         return
 
     empreinte = hashlib.sha256(
         fichier.getvalue()
     ).hexdigest()
 
-    if empreinte != st.session_state.empreinte_image:
+    if empreinte != st.session_state[empreinte_key]:
 
-        st.session_state.resultat = None
-        st.session_state.empreinte_image = empreinte
+        st.session_state[resultat_key] = None
+
+        st.session_state[empreinte_key] = empreinte
 
     try:
 
         image = Image.open(fichier)
 
         if image.width * image.height > 20000000:
+
+            st.session_state[resultat_key] = None
+
             st.error("Image trop volumineuse.")
+
             return
+
+        image = ImageOps.exif_transpose(image)
 
         st.image(
             image,
@@ -844,11 +912,61 @@ def importer_image(cle):
             key=f"analyse_{cle}"
         ):
 
-            st.session_state.resultat = predire(image)
+            st.session_state[resultat_key] = predire(
+                image
+            )
 
     except Exception:
-        st.session_state.resultat = None
-        st.error("Impossible d'analyser cette image.")
+
+        st.session_state[resultat_key] = None
+
+        st.error(
+            "Impossible d'analyser cette image."
+        )
+
+
+# ==================================================
+# GRAPHIQUES SCIENTIFIQUES
+# ==================================================
+
+@st.cache_data
+def charger_graphique(nom):
+
+    for extension in [
+        "png", "webp", "jpg", "jpeg"
+    ]:
+
+        chemin = ARTIFACTS / f"{nom}.{extension}"
+
+        if chemin.exists():
+
+            return chemin.read_bytes()
+
+    return None
+
+
+def afficher_graphique(nom, titre, commentaire):
+
+    with st.container(border=True):
+
+        st.subheader(titre)
+
+        graphique = charger_graphique(nom)
+
+        if graphique is not None:
+
+            # Compatible avec Streamlit 1.39.0
+
+            st.image(
+                graphique,
+                use_column_width=True
+            )
+
+            st.caption(commentaire)
+
+        else:
+
+            st.info("Graphique non disponible.")
 
 
 # ==================================================
@@ -864,10 +982,15 @@ with st.sidebar:
         <div class="info-title">
             Développement de l'application
         </div>
+
         <strong>{AUTEUR}</strong>
+
         <br><br>
+
         Ingénierie Statistique et Économique
+
         <br>
+
         ENEAM
     </div>
     """)
@@ -877,12 +1000,14 @@ with st.sidebar:
         <div class="info-title">
             Informations techniques
         </div>
+
         Framework : PyTorch<br>
         Architecture : CNN<br>
         Dataset : MNIST<br>
         Optimiseur : Adam<br>
         Batch size : 64<br>
         Époques : 5
+
     </div>
     """)
 
@@ -899,6 +1024,7 @@ with st.sidebar:
 
 st.html(f"""
 <div class="hero">
+
     <div class="hero-label">
         ARTIFICIAL INTELLIGENCE · COMPUTER VISION
     </div>
@@ -924,6 +1050,7 @@ st.html(f"""
     <div class="status">
         ● Modèle CNN chargé
     </div>
+
 </div>
 """)
 
@@ -941,7 +1068,9 @@ nombre_parametres = sum(
 c1, c2, c3, c4 = st.columns(4)
 
 c1.metric("Accuracy MNIST", "98,38 %")
+
 c2.metric("Classes", "10")
+
 c3.metric("Époques", "5")
 
 c4.metric(
@@ -970,19 +1099,22 @@ page = st.radio(
         "👤 À propos"
     ],
     horizontal=True,
-    label_visibility="collapsed"
+    label_visibility="collapsed",
+    key="navigation"
 )
 
 st.divider()
 
 
 # ==================================================
-# RECONNAISSANCE
+# PAGE 1 : RECONNAISSANCE
 # ==================================================
 
 if page == "✍️ Reconnaissance":
 
-    st.subheader("Reconnaissance de chiffres manuscrits")
+    st.subheader(
+        "Reconnaissance de chiffres manuscrits"
+    )
 
     gauche, droite = st.columns(
         [1, 1.2],
@@ -1004,6 +1136,21 @@ if page == "✍️ Reconnaissance":
 
             importer_image("dessin")
 
+        st.html("""
+        <div class="info-card">
+
+            <div class="info-title">
+                Conseils d'utilisation
+            </div>
+
+            • Dessinez un seul chiffre de 0 à 9.<br>
+            • Écrivez suffisamment grand.<br>
+            • Évitez de toucher les bordures.<br>
+            • Téléchargez puis importez le dessin.
+
+        </div>
+        """)
+
     with droite:
 
         with st.container(border=True):
@@ -1011,12 +1158,12 @@ if page == "✍️ Reconnaissance":
             st.subheader("Résultat de l'analyse")
 
             afficher_resultat(
-                st.session_state.resultat
+                st.session_state.resultat_dessin
             )
 
 
 # ==================================================
-# IMPORTATION
+# PAGE 2 : IMPORTATION
 # ==================================================
 
 elif page == "📷 Importation":
@@ -1032,70 +1179,50 @@ elif page == "📷 Importation":
 
         with st.container(border=True):
 
-            importer_image("image_externe")
+            importer_image("import")
 
     with droite:
 
         with st.container(border=True):
 
+            st.subheader("Résultat de la classification")
+
             afficher_resultat(
-                st.session_state.resultat
+                st.session_state.resultat_import
             )
 
 
 # ==================================================
-# GRAPHIQUES SCIENTIFIQUES
+# PAGE 3 : PERFORMANCES
 # ==================================================
 
-@st.cache_data
-def charger_graphique(nom):
+elif page == "📊 Performances":
 
-    for extension in [
-        "png", "webp", "jpg", "jpeg"
-    ]:
+    st.subheader(
+        "Évaluation scientifique du CNN"
+    )
 
-        chemin = ARTIFACTS / f"{nom}.{extension}"
+    st.html("""
+    <div class="info-card">
 
-        if chemin.exists():
-            return chemin.read_bytes()
+        <div class="info-title">
+            Performances du modèle
+        </div>
 
-    return None
+        Le réseau convolutionnel a obtenu une accuracy
+        rapportée de <strong style="color:#4de0ca">
+        98,38 %</strong> sur le jeu de test MNIST
+        après cinq époques d'entraînement.
 
-
-def afficher_graphique(nom, titre, commentaire):
-
-    with st.container(border=True):
-
-        st.subheader(titre)
-
-        graphique = charger_graphique(nom)
-
-        if graphique is not None:
-
-            st.image(
-                graphique,
-                use_container_width=True
-            )
-
-            st.caption(commentaire)
-
-        else:
-
-            st.info("Graphique non disponible.")
-
-
-# ==================================================
-# PERFORMANCES
-# ==================================================
-
-if page == "📊 Performances":
-
-    st.subheader("Évaluation scientifique du CNN")
+    </div>
+    """)
 
     p1, p2, p3 = st.columns(3)
 
     p1.metric("Accuracy", "98,38 %")
+
     p2.metric("Taux d'erreur", "1,62 %")
+
     p3.metric("Images de test", "10 000")
 
     st.divider()
@@ -1107,7 +1234,7 @@ if page == "📊 Performances":
         afficher_graphique(
             "accuracy",
             "Évolution de l'accuracy",
-            "La précision augmente progressivement "
+            "L'accuracy augmente progressivement "
             "au cours des cinq époques."
         )
 
@@ -1119,6 +1246,8 @@ if page == "📊 Performances":
             "Les pertes diminuent au fil des époques, "
             "indiquant une convergence du réseau."
         )
+
+    st.divider()
 
     gauche, droite = st.columns(2)
 
@@ -1135,6 +1264,7 @@ if page == "📊 Performances":
 
         st.html("""
         <div class="info-card">
+
             <div class="info-title">
                 Interprétation scientifique
             </div>
@@ -1152,23 +1282,46 @@ if page == "📊 Performances":
 
             Les valeurs hors diagonale représentent
             les erreurs de classification.
+
+            <br><br>
+
+            Certaines confusions peuvent résulter
+            de similitudes entre les formes
+            manuscrites des chiffres.
+
         </div>
         """)
 
         st.warning(
             "Les performances sur MNIST ne garantissent "
-            "pas une précision identique sur les "
+            "pas une accuracy identique sur les "
             "photographies et dessins libres."
         )
 
 
 # ==================================================
-# ARCHITECTURE
+# PAGE 4 : ARCHITECTURE
 # ==================================================
 
 elif page == "🧠 Architecture":
 
-    st.subheader("Architecture du réseau convolutionnel")
+    st.subheader(
+        "Architecture du réseau convolutionnel"
+    )
+
+    st.html("""
+    <div class="info-card">
+
+        <div class="info-title">
+            Convolutional Neural Network
+        </div>
+
+        Le réseau extrait progressivement
+        les caractéristiques visuelles des images
+        avant de réaliser leur classification.
+
+    </div>
+    """)
 
     gauche, droite = st.columns(2)
 
@@ -1205,12 +1358,15 @@ elif page == "🧠 Architecture":
 
             st.html(f"""
             <div class="architecture-layer">
+
                 <div class="architecture-title">
                     {titre}
                 </div>
+
                 <div class="architecture-detail">
                     {detail}
                 </div>
+
             </div>
             """)
 
@@ -1246,12 +1402,13 @@ elif page == "🧠 Architecture":
 
         st.html("""
         <div class="info-card">
+
             <div class="info-title">
                 Fonctionnement du CNN
             </div>
 
             <strong>Convolution :</strong>
-            extraction des caractéristiques.
+            extraction des caractéristiques visuelles.
 
             <br><br>
 
@@ -1261,18 +1418,24 @@ elif page == "🧠 Architecture":
             <br><br>
 
             <strong>Dropout :</strong>
-            régularisation du réseau.
+            régularisation pendant l'entraînement.
 
             <br><br>
 
             <strong>Dense :</strong>
             classification finale.
+
+            <br><br>
+
+            <strong>Softmax :</strong>
+            conversion des scores en probabilités.
+
         </div>
         """)
 
 
 # ==================================================
-# A PROPOS
+# PAGE 5 : A PROPOS
 # ==================================================
 
 elif page == "👤 À propos":
@@ -1281,26 +1444,35 @@ elif page == "👤 À propos":
 
     st.html(f"""
     <div class="hero">
+
         <div class="hero-label">
             DEVELOPPEMENT DE L'APPLICATION
         </div>
 
         <div class="hero-title"
              style="font-size:28px">
+
             {AUTEUR}
+
         </div>
 
         <div class="hero-description">
+
             Ingénierie Statistique et Économique
+
             <br>
+
             École Nationale d'Économie Appliquée
             et de Management — ENEAM
+
         </div>
+
     </div>
     """)
 
     st.html("""
     <div class="info-card">
+
         <div class="info-title">
             Présentation du projet
         </div>
@@ -1312,9 +1484,12 @@ elif page == "👤 À propos":
 
         <br><br>
 
-        Technologies : Python, PyTorch,
-        Deep Learning, Computer Vision,
-        Streamlit et GitHub.
+        Technologies mobilisées :
+
+        Python, PyTorch, Deep Learning,
+        Computer Vision, HTML, CSS,
+        JavaScript, Streamlit et GitHub.
+
     </div>
     """)
 
